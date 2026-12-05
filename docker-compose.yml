@@ -1,0 +1,95 @@
+name: newsmind
+
+x-backend-env: &backend-env
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://newsmind:newsmind@postgres:5432/newsmind}
+    REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+    BACKEND_URL: ${BACKEND_URL:-http://localhost:8000}
+    # Ollama runs on the host (it can use the Mac GPU); containers reach it via host.docker.internal.
+    OLLAMA_URL: ${OLLAMA_DOCKER_URL:-http://host.docker.internal:11434}
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: newsmind
+      POSTGRES_PASSWORD: newsmind
+      POSTGRES_DB: newsmind
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres-init.sql:/docker-entrypoint-initdb.d/00-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U newsmind -d newsmind"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    <<: *backend-env
+    command: ["sh", "/app/entrypoint.sh"]
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  worker:
+    build: ./backend
+    <<: *backend-env
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=4", "-Q", "ingestion,ai-fast,digest,celery", "-n", "io@%h"]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  # A local LLM serves one request at a time; more concurrency only queues inside Ollama and causes timeouts.
+  ai-worker:
+    build: ./backend
+    <<: *backend-env
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=${AI_WORKER_CONCURRENCY:-1}", "-Q", "ai", "-n", "ai@%h"]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  scheduler:
+    build: ./backend
+    <<: *backend-env
+    command: ["celery", "-A", "app.workers.celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    depends_on:
+      backend: { condition: service_healthy }
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        BACKEND_INTERNAL_URL: http://backend:8000
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend: { condition: service_healthy }
+
+volumes:
+  pgdata:

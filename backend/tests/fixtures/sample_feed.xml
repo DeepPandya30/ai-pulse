@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>Example Publisher</title>
+    <language>en-gb</language>
+    <item>
+      <title>Central bank raises interest rates to tackle inflation</title>
+      <link>https://www.example.com/news/rates?utm_source=rss&amp;utm_medium=feed</link>
+      <guid>rates-001</guid>
+      <description><![CDATA[<p>The central bank raised interest rates by 0.25 points on Tuesday.</p><img src="https://img.example.com/rates.jpg">]]></description>
+      <pubDate>Tue, 01 Dec 2026 09:30:00 GMT</pubDate>
+      <author>Jane Reporter</author>
+    </item>
+    <item>
+      <title>New telescope images reveal distant galaxy</title>
+      <link>https://www.example.com/science/galaxy</link>
+      <guid>galaxy-002</guid>
+      <description>Astronomers published images of a galaxy 13 billion light years away.</description>
+      <media:content url="https://img.example.com/galaxy.jpg" medium="image"/>
+    </item>
+    <item>
+      <title>Bad</title>
+      <link>notaurl</link>
+    </item>
+  </channel>
+</rss>
