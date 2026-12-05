@@ -22,7 +22,7 @@ def get_redis() -> redis.Redis | None:
     """The shared Redis client, or None when Redis isn't configured or reachable. A failed connection is retried
     at most every 30 s so an absent Redis doesn't add a connect timeout to every request."""
     global _client, _retry_at
-    if not settings.REDIS_URL:
+    if settings.REDIS_URL.strip().lower() in ("", "none", "off", "disabled"):
         return None
     if _client is None:
         if time.monotonic() < _retry_at:

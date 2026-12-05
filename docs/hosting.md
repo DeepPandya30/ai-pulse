@@ -59,7 +59,7 @@ Then go to **Actions → Ingest → Run workflow**. The first run creates the ta
 | `APP_ENV` | `production` |
 | `DEPLOY_MODE` | `serverless` |
 | `LLM_PROVIDER` | `heuristic` |
-| `REDIS_URL` | *(leave empty: add the variable with an empty value)* |
+| `REDIS_URL` | `none` (no Redis in this setup) |
 | `FRONTEND_URL` | the website URL from step 6 (fill in after step 6, then redeploy) |
 
 4. Deploy. Check `https://<api-project>.vercel.app/health/ready`, which should return `"database": "ok"`.

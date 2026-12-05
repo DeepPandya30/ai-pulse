@@ -16,7 +16,7 @@ class Settings(BaseSettings):
 
     # Any Postgres URL: postgresql+asyncpg://… or a provider URL such as Neon's postgresql://…?sslmode=require.
     DATABASE_URL: str = "postgresql+asyncpg://newsmind:newsmind@localhost:5433/newsmind"
-    # Empty = no Redis (serverless hosting): rate limits fall back to in-process counters.
+    # Empty or "none" = no Redis (serverless hosting): rate limits fall back to in-process counters.
     REDIS_URL: str = "redis://localhost:6379/0"
 
     # "docker": API + Celery workers + beat (Redis broker). "serverless": API as stateless functions, with no
