@@ -15,9 +15,6 @@ jobs:
   ingest:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    defaults:
-      run:
-        working-directory: backend
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
       SECRET_KEY: ${{ secrets.SECRET_KEY }}
@@ -33,16 +30,35 @@ jobs:
       RETENTION_DAYS: ${{ vars.RETENTION_DAYS || '60' }}
       BRIEFING_TIMEZONE: ${{ vars.BRIEFING_TIMEZONE || 'UTC' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$SECRET_KEY" ]; then
+            echo "::notice::DATABASE_URL / SECRET_KEY secrets are not set yet; skipping (see docs/hosting.md)."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.config.outputs.ready == 'true'
+        uses: actions/checkout@v4
+      - if: steps.config.outputs.ready == 'true'
+        uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: pip
           cache-dependency-path: backend/requirements.txt
-      - run: pip install -r requirements.txt
+      - if: steps.config.outputs.ready == 'true'
+        working-directory: backend
+        run: pip install -r requirements.txt
       - name: Migrate database
+        if: steps.config.outputs.ready == 'true'
+        working-directory: backend
         run: alembic upgrade head
       - name: Seed categories, sources and admin (no-op when present)
+        if: steps.config.outputs.ready == 'true'
+        working-directory: backend
         run: python -m app.core.seed
       - name: Run scheduled work
+        if: steps.config.outputs.ready == 'true'
+        working-directory: backend
         run: python -m app.jobs.cron --budget-minutes 14
