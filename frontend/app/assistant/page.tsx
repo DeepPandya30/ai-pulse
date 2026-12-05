@@ -15,10 +15,10 @@ import type { AskResponse } from "@/types";
 
 const EXAMPLES = [
   "What is happening in the AI industry this week?",
-  "What happened in the Indian stock market today?",
-  "News related to NVIDIA and semiconductor companies",
-  "What are the major economic developments in India?",
-  "Show me recent news about renewable energy",
+  "What did OpenAI, Anthropic and Google DeepMind release recently?",
+  "Which new open-weight models came out this month?",
+  "What are the most discussed AI research papers this week?",
+  "News about NVIDIA and AI chips",
 ];
 
 interface Turn {

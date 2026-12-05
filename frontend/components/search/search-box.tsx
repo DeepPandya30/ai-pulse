@@ -23,7 +23,7 @@ export function SearchBox({ initial = "", className, size = "default" }: { initi
       <Input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="Search news, or ask “what happened in the Indian stock market today?”"
+        placeholder="Search AI news, or ask “what did OpenAI release this week?”"
         aria-label="Search news"
         className={cn("pl-9", size === "lg" && "h-12 rounded-xl text-base")}
       />
